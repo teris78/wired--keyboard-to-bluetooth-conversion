@@ -1,0 +1,349 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>K4 FX · BlackWidow</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#e8f1ed;background:#0d1011;font:15px/1.5 system-ui,sans-serif;--g:#9cf475;--line:#303638;color-scheme:dark}main{max-width:1220px;margin:auto;padding:26px 4vw 50px}
+.flex,header,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between}b.brand{font-size:20px;letter-spacing:-.7px}b.brand:before{content:'///';color:var(--g);font:900 italic 23px monospace;margin-right:12px}
+button,input,select{font:inherit;color:inherit;padding:10px 15px;border:1px solid #3a4042;border-radius:9px;background:#1c2123;max-width:100%}button,select{cursor:pointer}button:hover:enabled,button:focus-visible,select:focus{border-color:var(--g)}button:disabled{opacity:.45;cursor:default}
+.primary{color:#0c1a08;background:var(--g);font-weight:680;border-color:transparent}.tag,small,label{font-size:13px;color:#a6b1b2}.tag{border:1px solid var(--line);border-radius:24px;padding:5px 13px}.online,.green{color:var(--g)}
+nav{margin:24px 0;gap:26px;border-bottom:1px solid var(--line)}nav button{background:none;border:none;color:#acb5b7;padding:12px 0;border-radius:0;border-bottom:2px solid transparent}nav .on{color:var(--g);border-color:var(--g)}
+h1{font-size:clamp(26px,4vw,36px);letter-spacing:-1.3px;margin:0}h2{font-size:19px;margin:0 0 10px}p{margin:6px 0 16px;color:#b1bbbc}article{padding:21px;border-radius:15px;background:#15191a;border:1px solid var(--line);margin:16px 0}.between{justify-content:space-between}
+#keyboard{min-width:800px;display:grid;grid-template-columns:15fr 3fr;gap:1.55%;font:600 clamp(11px,1vw,14px) system-ui}.scroll{overflow:auto;background:linear-gradient(140deg,#262d30,#15191a);padding:2.2%;box-shadow:0 14px 28px #0004}
+.row{display:flex;gap:5px;margin:6px 0}.row:first-child{margin-bottom:20px}.key{flex:1 1 0;min-width:0;height:clamp(39px,4.1vw,51px);font:inherit;padding:0 2px;background:linear-gradient(#303638,#24292b);border-radius:6px;border-color:#40484a;box-shadow:0 3px 0 #090b0c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.key i{font:10px monospace;display:block;opacity:.72}.key:disabled{opacity:.65}.changed{color:var(--g);background:#243827;border-color:#476843}.key.selected{background:var(--g);color:#112009;box-shadow:0 3px 0 #528340}.blank{visibility:hidden}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid article{margin:0}label{display:block;margin:10px 0}input{accent-color:var(--g)}input[type=checkbox]{vertical-align:middle;width:17px;height:17px;margin:0 8px 0 0}#status{min-height:24px;margin-top:12px;font-size:14px;color:#b9c9b8}#target{height:240px;border-radius:15px;display:grid;place-items:center;background:black;border:1px solid #394142;font:bold 29px system-ui}#target.hit{background:#fff;color:black}#target:focus{outline:2px solid var(--g)}#runs{font:16px monospace;color:var(--g)}[hidden]{display:none!important}strong{color:#fff}.wide{width:100%}details{margin:22px 0;color:#acb5b7}summary{cursor:pointer}#action{min-width:155px}#fps{width:105px}#frames{width:140px}#note{color:#ffcb84} @media(max-width:770px){.grid{grid-template-columns:1fr}main{padding:18px 14px}.scroll{padding:12px}nav{margin:12px 0}.flex{gap:8px}article{padding:15px}}
+#color{width:90px;padding:3px;height:42px}#power{width:100%;margin:12px 0}
+#lighting label{font-size:15px;color:#dee7e1}#lighting select{margin-left:8px}#lighting .tag{font:13px monospace}
+#keyboard.preview .key{background:#151919;color:var(--light);border-color:color-mix(in srgb,var(--light) 36%,#2c3032);text-shadow:0 0 8px var(--light);box-shadow:0 3px #090b0c;opacity:1}
+#keyboard.preview .blank{visibility:hidden}
+#keyboard.preview .key i{display:none}
+#lighting .grid{margin-bottom:16px}
+#lighting strong{color:var(--g)}
+#color2{width:72px;padding:3px;height:42px}
+#lighting [hidden]{display:none}
+#pal button{padding:6px 10px;font-size:13px;border-radius:20px}
+#pal i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px}
+#pal{gap:7px;margin:12px 0}
+#lighting input[type=color]{vertical-align:middle}
+#keyboard.preview .key{background:color-mix(in srgb,var(--light) 10%,#101315)}
+</style>
+<main>
+<header><div class="flex"><b class="brand">K4 FX</b><span id="badge" class="tag">Offline</span></div>
+<div class="flex"><button id="again" class="primary">Reconnect K4</button><button id="ble" class="primary">Find K4 BLE</button><button id="usb">USB</button><button id="disconnect" hidden>Disconnect</button></div></header>
+<div id="status" role="status">Keep the Mac pairing. Click Find K4 BLE before turning the keyboard on. Select BlackWidow K4 when it appears.</div>
+<details style="margin:6px 0"><summary>Connection log</summary><pre id="linklog" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:200px;overflow:auto"></pre></details><nav><button class="on" id="custom">Customize</button><button id="light">Lighting</button><button id="test">Latency test</button></nav>
+<section id="editor">
+<div class="flex between"><div><h1>BlackWidow <span class="green">K4</span></h1><small>TOURNAMENT EDITION &nbsp; / &nbsp; CHROMA · RZ03-0143</small></div>
+<div class="flex"><select id="profile" aria-label="Profile"><option>Everyday</option><option>Gaming</option><option>Work</option></select><button id="save" class="primary">Connect to save</button></div></div>
+<article class="scroll"><div id="keyboard"></div></article>
+<div id="lighting" hidden>
+<div class="grid"><article><h2>Chroma FX</h2>
+<label>Effect <select id="effect"><option value="1">Static</option><option value="2">Breathing</option><option value="4">Spectrum cycle</option><option value="3">Wave A</option><option value="5">Wave B</option><optgroup label="Breathing"><option value="11">Two colors</option><option value="10">Random colors</option></optgroup>
+<optgroup label="Reactive · fade time"><option value="6">Reactive 1</option><option value="7">Reactive 2</option><option value="8">Reactive 3</option><option value="9">Reactive 4</option></optgroup>
+<optgroup label="Custom patterns"><option value="12">Horizontal gradient</option><option value="13">Vertical gradient</option><option value="14">Diagonal gradient</option><option value="15">Stripes</option><option value="16">Checkerboard</option></optgroup><option value="0">Off</option></select></label>
+<div class="flex" style="margin-top:14px"><label id="colorrow">Color <input type="color" id="color"> <span id="rgb"></span></label>
+<label id="second">Second <input type="color" id="color2"></label><button id="flip">Swap colors</button></div>
+<div class="flex" id="pal"></div><p id="fxhint"></p>
+<label>Brightness <strong id="percent"></strong><input id="power" type="range" min="0" max="100"></label>
+<label>Lights off after <select id="idle"><option value="0">Never</option><option value="1">1 minute</option><option value="2">2 minutes</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">60 minutes</option></select></label>
+<small>Approximate preview. New effects require K4 FX firmware. Save to Pico writes both lighting and key assignments. Load from Pico first to keep your current layout.</small></article>
+<article><h2>Keyboard response</h2><p id="hw"></p><button id="refresh">Check status</button>
+<p>Check after saving to see if the keyboard acknowledged the commands. Only USB ID 1532:0209 receives lighting commands.</p>
+<small>Default shortcuts</small><p>F11 lowers brightness and F12 raises it. Hold Right Ctrl first for normal F11 or F12. Keyboard adjustments last until restart or the next save. A keypress wakes idle lighting.</p></article></div></div>
+<div id="assign"><p><small>Green keys have a custom action. Select a key to edit it. Scroll sideways on small screens. Dimmed modifiers and Fn are reserved.</small></p>
+<div class="grid"><article><h2 id="picked"></h2><div class="flex"><select aria-label="Key action" id="action"></select><button id="restore">Original key</button></div><p id="hint"></p></article>
+<article><h2>Layout options</h2><label><input type="checkbox" id="swap">Swap left Alt and Windows for Mac</label><label><input type="checkbox" id="lock">Block Windows / Command on both sides</label><div class="flex"><button id="media">Media first</button><button id="standard">F1–F12 first</button></div></article></div>
+</div><article><div class="flex between"><h2>Profiles</h2><div class="flex"><button id="read" disabled>Load from Pico</button><button id="reset">Reset profile</button><button id="download">Export</button><button id="upload">Import</button><input id="file" type="file" accept=".json" hidden></div></div>
+<p id="note"></p><small>Three profiles live in this browser when local storage is available. Export for a backup. The Pico remembers one active layout. Saving replaces that layout. Load replaces the selected browser profile.</small></article>
+<details><summary>Connection and safety</summary><p>Open this downloaded file in desktop Chrome. Pair BlackWidow K4 in macOS first. You can leave the K3 entry in place. Use Find K4 BLE to grant Chrome access to the settings service. If the keyboard is missing, leave the picker open before powering it up. Reconnect K4 reuses only a previously verified BLE entry when supported. A macOS pairing alone does not grant browser access. Keep this page open for repeat connections.</p><p>For USB, physically disconnect the external 5 V feed from VBUS and unplug the battery/boost circuit before plugging the Pico’s Micro-USB port into your computer. Keep the Razer connected to GP0/GP1. Close serial terminals and choose BlackWidow K4 diagnostic. The USB-C charging module carries no configuration data.</p><p>Release all keys before saving. Only configure your own device. You can use a standard external USB power bank to power the Pico during Bluetooth testing. Do not use the unprotected cell.</p></details>
+</section>
+<section id="latency" hidden>
+<h1>Latency test</h1><p>Film the key and this panel together in slow motion. Click the panel to arm it. Tap and release Space.</p>
+<div id="target" tabindex="0">Click to arm</div>
+<article><h2>Frame calculator</h2><p>Subtract the first visible key movement frame from the first white frame. Enter that difference and the camera’s capture rate.</p>
+<form class="flex" id="calc"><label>Capture fps <input type="number" id="fps" min="1" max="100000" step="any" value="240" required></label><label>Frames <input type="number" id="frames" min="0" max="100000" required></label><button class="primary">Add trial</button><button type="button" id="clear">Clear</button></form><p id="runs" aria-live="polite"></p></article>
+<p>Use 10 trials and compare medians under the same conditions. This measures movement to visible response, including key travel, Bluetooth, browser and display delay. Timing depends on camera and display refresh. A wired comparison needs a wired keyboard. The Pico’s Micro-USB port still sends typing over Bluetooth.</p></section>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const names={},buttons={},mediaKeys=[58,59,60,62,63,64,68,69],actions=['Mute','Volume down','Volume up','Previous','Play / pause','Next','Brightness down','Brightness up'],tiny=['Mute','Vol −','Vol +','Prev','Play','Next','Dim','Bright'];
+const range=(n,k)=>Array.from({length:n},(_,i)=>k+i);
+function labels(k,arr){arr.forEach((v,i)=>names[k+i]=v)}
+labels(4,[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890']);labels(40,['Enter','Esc','Backspace','Tab','Space','−','=','[',']','\\','ISO #',';',"'","`",',','.','/','Caps']);
+labels(58,range(12,1).map(i=>'F'+i));labels(70,['PrtSc','ScrLk','Pause','Ins','Home','PgUp','Del','End','PgDn','→','←','↓','↑']);names[100]='ISO <';names[101]='Menu';names[0]='Disabled';labels(128,actions);
+function fresh(){let a=[2,0,...range(98,4),4,25,40,255,90,0];mediaKeys.forEach((k,i)=>a[k-2]=128+i);return a}
+function valid(a){return Array.isArray(a)&&a.length===106&&a[0]===2&&a.slice(100).every(x=>Number.isInteger(x)&&x>=0&&x<=255)&&a[100]<=16&&a[101]<=100&&a[105]<=60&&Number.isInteger(a[1])&&a[1]>=0&&a[1]<4&&a.slice(2,100).every(k=>Number.isInteger(k)&&(k===0||k>=4&&k<=101||k>=128&&k<=135))}
+const profiles=[fresh(),fresh(),fresh()];profiles[1][1]=2;profiles[2][1]=1;
+try{profiles.forEach((v,i)=>{let a=JSON.parse(localStorage.getItem('k4-fx-'+i));if(valid(a))profiles[i]=a})}catch{}
+let index=0,selected=59,active=null,device=null,busy=false;
+const map=()=>profiles[index],msg=t=>{$('status').textContent=t;record(t)};
+function record(t){
+ const area=$('linklog');
+ area.textContent=(area.textContent+'\n'+new Date().toLocaleTimeString()+'  '+t).split('\n').slice(-24).join('\n');
+ area.scrollTop=area.scrollHeight;
+}
+const group=(s,arr)=>{const g=document.createElement('optgroup');g.label=s;for(const k of arr)g.append(new Option(names[k],k));$('action').append(g)};
+group('Media',range(8,128));group('Key',[0,...range(79,4),100,101]);
+const left=[[41,'_0.9',...range(4,58),'_0.45',...range(4,62),'_0.45',...range(4,66)],[53,...range(10,30),45,46,[42,2]],[[43,1.5],...['Q','W','E','R','T','Y','U','I','O','P'].map(x=>x.charCodeAt(0)-61),47,48,[49,1.5]],[[57,1.8],4,22,7,9,10,11,13,14,15,51,52,[40,2.2]],[['Shift',2.3],29,27,6,25,5,17,16,54,55,56,['Shift',2.7]],[['Ctrl',1.3],['Win',1.3],['Alt',1.3],[44,6],['Alt',1.3],['Fn',1.3],[101,1.2],['R Ctrl',1.3]]];
+const right=[[70,71,72],[73,74,75],[76,77,78],['_1','_1','_1'],['_1',82,'_1'],[80,81,79]];
+for(const half of [left,right]){
+ const side=document.createElement('div');$('keyboard').append(side);
+ for(const row of half){const r=document.createElement('div');r.className='row';side.append(r);
+ for(const item of row){let [k,w]=Array.isArray(item)?item:[item,1];let b=document.createElement('button');r.append(b);b.className='key';
+ if(typeof k==='string'){b.disabled=true;if(k.startsWith('_')){b.classList.add('blank');w=k.slice(1)}else b.textContent=k}
+ else{buttons[k]=b;b.onclick=()=>{selected=k;if(lighting)return;render()}}
+ b.style.flexGrow=w;
+ }}}
+let lighting=false,hardware=null;
+const keyCells=Array.from(document.querySelectorAll('#keyboard .key:not(.blank)')).map(b=>{
+ const row=b.parentElement,side=row.parentElement, y=[...side.children].indexOf(row);
+ const units=[...row.children].map(c=>+c.style.flexGrow),i=[...row.children].indexOf(b);
+ const x=side.previousElementSibling?16+i:(units.slice(0,i).reduce((a,b)=>a+b,0)+units[i]/2)*15/units.reduce((a,b)=>a+b);
+ return {b,x,y,last:-10000}
+});
+const hexRGB=v=>'#'+v.map(x=>x.toString(16).padStart(2,'0')).join('');
+const fromHex=h=>h.slice(1).match(/../g).map(x=>parseInt(x,16));
+function colors(){
+ const v=map().slice(102,105);
+ if(map()[100]<11)return [hexRGB(v),'#ff3388'];
+ const q=v.flatMap(n=>[(n>>4)*17,(n&15)*17]);
+ return [hexRGB(q.slice(0,3)),hexRGB(q.slice(3))];
+}
+function paint(a,b){
+ let v=fromHex(a);
+ if(map()[100]>=11){
+  let q=v.concat(fromHex(b)).map(n=>Math.round(n/17));
+  v=[0,2,4].map(i=>q[i]*16+q[i+1]);
+ }
+ map().splice(102,3,...v);edit()
+}
+for(const [title,a,b] of [['Aurora','#00ff99','#6633ff'],['Miami','#00ddff','#ff1188'],['Ember','#ff2200','#ffcc33'],['Frost','#2255ff','#ccffff'],['Orchid','#aa22ff','#ff99bb'],['Arcade','#99ff00','#ff0055']]){
+ let el=document.createElement('button');el.innerHTML='<i style="background:linear-gradient(120deg,'+a+' 49%,'+b+' 50%)"></i>'+title;
+ el.onclick=()=>{if(map()[100]<11)map()[100]=11;paint(a,b)};$('pal').append(el)
+}
+$('flip').onclick=()=>paint(...colors().reverse());
+for(const {b} of keyCells)b.addEventListener('pointerdown',()=>{if(lighting)flashKey(b)});
+function flashKey(b){const cell=keyCells.find(c=>c.b===b);if(cell){cell.last=performance.now();preview()}}
+window.addEventListener('keydown',ev=>{
+ if(!lighting||map()[100]<6||map()[100]>9||ev.repeat)return;
+ const k=ev.code.replace(/^Key|^Digit/,'');
+ flashKey(buttons[Object.keys(names).find(n=>String(names[n]).toUpperCase()===k.toUpperCase())])
+});
+function preview(){
+ if(!lighting||document.hidden)return;
+ const t=performance.now(),e=map()[100],level=map()[101], [a,b]=colors();
+ const phase=t/3000, f=phase%1, pulse=Math.sin(Math.PI*f)**2;
+ for(const cell of keyCells){
+  const {x,y,last}=cell;let c=a,alpha=1;
+  if(e===3||e===5||e===4)c='hsl('+((e===4?0:x*(e===3?17:-17))+t/26)+' 92% 63%)';
+  if(e===2||e===10||e===11){alpha=pulse;if(e===11&&Math.floor(phase)%2)c=b;if(e===10)c='hsl('+Math.floor(phase)*137.5+' 95% 60%)'}
+  if(e>=6&&e<=9)alpha=Math.max(0,1-(t-last)/[350,700,1100,1700][e-6]);
+  if(e>=12){let m=[x/21,y/5,(x/21+y/5)/2,y%2,(Math.floor(x)+y)%2][e-12];c='color-mix(in srgb,'+b+' '+(100*m)+'%,'+a+')'}
+  cell.b.style.setProperty('--light',!e||!level||alpha<.01?'#586165':'color-mix(in srgb,'+c+' '+((45+level*.55)*alpha)+'%,#42494b)');
+ }
+}
+setInterval(()=>{if(lighting&&map()[100]>=2&&map()[100]<=11&&!matchMedia('(prefers-reduced-motion: reduce)').matches)preview()},60);
+function drawLights(){
+ const e=map()[100],a=map(),level=a[101],[color,color2]=colors(),dual=e>=11,react=e>=6&&e<=9;
+ $('effect').value=e;$('color').value=color;$('rgb').textContent=color.toUpperCase();
+ $('colorrow').hidden=!(dual||react||e===1||e===2);$('color2').value=color2;
+ $('second').hidden=$('flip').hidden=!dual;
+ $('fxhint').textContent=react?'Type a letter or click a key to preview its fade.':dual?'Each color snaps to 4,096 shades. Patterns follow the hardware LED grid.':'Choose a palette to try two-color breathing.';
+ $('power').value=level;$('percent').textContent=level+'%';
+ if(!Array.from($('idle').options).some(o=>+o.value===a[105]))$('idle').add(new Option(a[105]+' min',a[105]));
+ $('idle').value=a[105];$('keyboard').classList.toggle('preview',lighting);
+ $('refresh').disabled=busy||!device||!active;
+ $('hw').textContent='Connect to check the keyboard USB ID and lighting status.';
+ if(active&&hardware){
+ let h=hardware,hex=x=>x.toString(16).padStart(2,'0'),id=hex(h[0])+hex(h[1])+':'+hex(h[2])+hex(h[3]);
+ $('hw').textContent=id+' · '+(['Waiting for keyboard','USB ID mismatch. Lighting disabled','Sending commands…','Acknowledged','No confirmation. Check the lights','Idle lighting off'][h[4]]||'Unknown')+(h[4]>=2?' · Target '+h[5]+'%':'');
+ }
+ preview();
+}
+$('refresh').onclick=()=>operate('refresh');
+for(const [id,k] of [['power',101],['idle',105]])$(id).oninput=()=>{map()[k]=+$(id).value;edit()};
+$('effect').oninput=()=>{const pair=colors();map()[100]=+$('effect').value;paint(...pair)};
+$('color').oninput=$('color2').oninput=()=>paint($('color').value,$('color2').value);
+function render(){
+ let a=map();
+ for(const [code,b] of Object.entries(buttons)){
+ let k=+code,v=a[k-2];b.className='key'+(k!==v?' changed':'')+(selected===k?' selected':'');b.textContent=v>=128?tiny[v-128]:v===0?'Off':names[v]||'ID '+v;
+ if(k!==v){let i=document.createElement('i');i.textContent=names[k];b.prepend(i)}
+ b.title=names[k]+' → '+(names[v]||v);b.setAttribute('aria-label',b.title)}
+ $('picked').textContent=names[selected]+'  →  '+(names[a[selected-2]]||a[selected-2]);$('action').value=a[selected-2];
+ let alt=a[selected-2]===selected&&mediaKeys.includes(selected)?actions[mediaKeys.indexOf(selected)]:names[selected];
+ $('hint').textContent=selected>=58&&selected<=69?'Hold Right Ctrl first for '+alt+'.':'Choose a new action above. Changes stay local until saved to the Pico.';
+ $('swap').checked=!!(a[1]&1);$('lock').checked=!!(a[1]&2);
+ $('note').textContent=!active?'Offline editing available.':active.join()==a.join()?'This layout matches the Pico.':'This profile differs from the Pico.';
+ const linked=!!knownK4?.gatt?.connected&&allowRetry; $('read').disabled=busy||!device||!active;
+ $('save').disabled=busy;
+ $('save').textContent=busy?'Working…':device&&active?'Save to Pico':linked?'Retry settings':'Connect to save';
+ $('again').hidden=!!device||(!knownK4&&!(navigator.bluetooth?.getDevices&&verifiedId())); $('ble').hidden=$('usb').hidden=!!device;$('disconnect').hidden=!device&&!linked;
+ $('again').disabled=$('ble').disabled=$('usb').disabled=busy;$('disconnect').disabled=busy;
+ drawLights();$('badge').textContent=device&&active?device.type:linked?'Linked · settings unavailable':'Offline';$('badge').classList.toggle('online',!!active);
+}
+function edit(){try{localStorage.setItem('k4-fx-'+index,JSON.stringify(map()))}catch{msg('Local storage unavailable. Export to keep your profile.')}render()}
+$('profile').onchange=e=>{index=e.target.selectedIndex;render()};
+$('action').onchange=e=>{map()[selected-2]=+e.target.value;edit()};
+$('restore').onclick=()=>{map()[selected-2]=selected;edit()};
+for(const [id,bit] of [['swap',1],['lock',2]])$(id).onchange=()=>{map()[1]^=bit;edit()};
+for(const id of ['media','standard'])$(id).onclick=()=>{if(!confirm('Replace all F1–F12 assignments in this profile?'))return;for(let k=58;k<=69;k++)map()[k-2]=id==='media'?fresh()[k-2]:k;edit()};
+$('reset').onclick=()=>{if(confirm('Reset this profile to the media-first layout?')){profiles[index]=fresh();edit()}};
+$('download').onclick=()=>{let a=document.createElement('a');a.download='K4-'+$('profile').value+'.json';a.href='data:application/json,'+encodeURIComponent(JSON.stringify(map()));a.click()};
+$('upload').onclick=()=>$('file').click();
+$('file').onchange=async e=>{try{let f=e.target.files[0];if(!f||f.size>5000)throw Error();let a=JSON.parse(await f.text());if(Array.isArray(a)&&a.length===100&&a[0]===1){a=[2,...a.slice(1),4,25,40,255,90,0];if(a[66]===68)a[66]=134;if(a[67]===69)a[67]=135}if(!valid(a))throw Error();if(confirm('Replace selected profile?')){profiles[index]=a;edit()}}catch{msg('Choose a valid K4 profile.')}e.target.value=''};
+const service='562a0001-2254-4e20-a115-0b771358d100',attr=service.replace('0001','0002');
+const verifiedId=()=>{try{return localStorage.getItem('verifiedK4BLE')}catch{return null}};
+function remember(d){
+ knownK4=d;
+ try{if(d?.id)localStorage.setItem('verifiedK4BLE',d.id);else localStorage.removeItem('verifiedK4BLE')}catch{}
+}
+let knownK4=null, recoverTimer, btTarget=null, allowRetry=false;
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+function watch(d){
+ if(btTarget===d)return;
+ btTarget?.removeEventListener?.('gattserverdisconnected',lost);
+ btTarget=d;d.addEventListener('gattserverdisconnected',lost);
+}
+function lost(){
+ if(!allowRetry||btTarget?.gatt?.connected||device?.type==='USB')return;
+ record('Chrome reported a Bluetooth link loss.');
+ if(busy)return;
+ device=null;active=null;render();
+ msg('Bluetooth link lost. One automatic reconnect will run in two seconds.');
+ clearTimeout(recoverTimer);
+ recoverTimer=setTimeout(()=>{if(!device&&!busy&&allowRetry){allowRetry=false;operate('again',true)}},2000);
+}
+async function limit(p,label,ms=7000){
+ let timer;
+ try{return await Promise.race([p,new Promise((_,fail)=>{timer=setTimeout(()=>fail(Error(label+' timed out. Try Reconnect K4.')),ms)})])}
+ finally{clearTimeout(timer)}
+}
+async function openBLE(reuse=false){
+ if(!navigator.bluetooth)throw Error('Use desktop Chrome. Allow Bluetooth for Chrome in System Settings → Privacy & Security.');
+ let d,stage='Device selection';
+ try{
+ if(reuse){
+   d=knownK4;
+   if(!d&&navigator.bluetooth.getDevices){
+     let list=(await limit(navigator.bluetooth.getDevices(),'Browser access')).filter(v=>v.id&&v.id===verifiedId());
+     if(list.length===1)d=list[0];
+   }
+   if(!d)throw Error('No verified BLE entry available. Use Find K4 BLE.');
+ }else{
+   msg('Looking for the K4 settings service. Turn the keyboard on while the picker is open. Leave your Mac pairing intact.');
+   d=await navigator.bluetooth.requestDevice({filters:[{services:[service]}]});
+ }
+ if(d.name && !d.name.startsWith('BlackWidow K4'))throw Error('Select your BlackWidow K4.');
+ record('Selected the K4 BLE service.');watch(d);
+ let c;
+ for(let i=0;i<3;i++){
+  try{
+   stage='Bluetooth link';msg('Opening K4 connection…');
+   let server=d.gatt.connected?d.gatt:await limit(d.gatt.connect(),stage);
+   record('Chrome link open. Checking services.');
+   if(!server.getPrimaryService)server=await limit(d.gatt.connect(),stage);
+   if(i===0)await pause(400);
+   stage='K4 service discovery';msg('Looking for the K4 settings service…');
+   let svc;
+   try{svc=await limit(server.getPrimaryService(service),stage)}
+   catch(error){
+     if(error.name!=='NotFoundError'||!server.getPrimaryServices)throw error;
+     let list=await limit(server.getPrimaryServices(),stage);
+     svc=list.find(entry=>entry.uuid===service);
+     if(!svc)throw new DOMException('K4 settings service missing. Confirm BlackWidow K4 in macOS and the K4 firmware.','NotFoundError');
+     record('Found the service by enumerating the permitted services.');
+   }
+   record('K4 settings service found.');stage='K4 settings characteristic';c=await limit(svc.getCharacteristic(attr),stage);break;
+  }catch(e){
+   record(stage+' · '+e.name+' · '+e.message);if(/unsupported device/i.test(e.message)){remember(null);throw Error('Chrome rejected this Bluetooth entry. Close old dashboards and use Find K4 BLE during keyboard startup.')}if(i===2||e.message.includes('timed out')||e.name==='SecurityError'||e.name==='NotAllowedError')throw e;
+   await new Promise(resolve=>setTimeout(resolve,750*(i+1)));
+  }
+ }
+ let conn={type:'Bluetooth',bleDevice:d,close:()=>d.gatt.disconnect(),async run(a){
+   let op='Read settings';
+   try{
+    if(a)for(let i=0;i<106;i+=16){
+      op='Write settings '+(i/16+1)+'/7';
+      msg(op+'…');
+      await limit(c.writeValueWithResponse(Uint8Array.from([i,...a.slice(i,i+16)])),op);
+    }
+    op=a?'Verify saved settings':'Read settings';
+    let v;
+    for(let i=0;i<3;i++){
+      msg(op+(i?' · retry '+i:'')+'…');
+      try{v=await limit(c.readValue(),op);break}
+      catch(e){record(stage+' · '+e.name+' · '+e.message);if(i===2||e.message.includes('timed out')||!['NetworkError','InvalidStateError'].includes(e.name))throw e;await new Promise(r=>setTimeout(r,500*(i+1)))}
+    }
+    if(v.byteLength!==112)throw Error('Received '+v.byteLength+' bytes, expected 112. Check K4 FX firmware.');
+    return Array.from(new Uint8Array(v.buffer,v.byteOffset,v.byteLength));
+   }catch(e){throw Error(op+' — '+e.name+' · '+e.message)}
+ }};
+ record('Found the settings characteristic.');return conn;
+ }catch(e){
+   if(!d&&e.name==='NotFoundError')throw Error('No BLE service selected. Click Find K4 BLE before turning the keyboard on.');
+   throw Error(stage+' — '+e.name+' · '+e.message);
+ }
+}
+async function openUSB(){
+ if(!navigator.serial)throw Error('Open the downloaded HTML in desktop Chrome for USB access.');
+ if(!confirm('Disconnect the battery and external VBUS supply before attaching Pico Micro-USB. Continue once isolated?'))throw Error('USB cancelled.');
+ let p=await navigator.serial.requestPort({filters:[{usbVendorId:0x2e8a,usbProductId:10}]});
+ await p.open({baudRate:115200});let r=p.readable.getReader(),w=p.writable.getWriter(),pending=null,closed=false;
+ const conn={type:'USB',async close(){
+ if(closed)return;closed=true;pending?.reject(Error('Port closed'));try{await r.cancel()}catch{}r.releaseLock();w.releaseLock();await p.close().catch(()=>{});
+ },async run(a){
+ let cmd=a?'K3SET '+a.map(v=>v.toString(16).padStart(2,'0')).join(''):'K3GET';
+ return new Promise((resolve,reject)=>{
+ let timer=setTimeout(()=>reject(Error('No K4 FX response. Check firmware and USB port.')),5500);
+ pending={resolve:x=>{clearTimeout(timer);pending=null;resolve(x)},reject:e=>{clearTimeout(timer);pending=null;reject(e)}};
+ w.write(new TextEncoder().encode('\n'+cmd+'\n')).catch(e=>pending?.reject(e));
+ });}};
+ (async()=>{let buf='',decoder=new TextDecoder();try{while(!closed){let {value,done}=await r.read();if(done)break;
+ buf+=decoder.decode(value,{stream:true});let lines=buf.split('\n');buf=lines.pop().slice(-300);
+ for(let l of lines){l=l.trim();if(/^K3MAP [0-9a-f]{224}$/.test(l))pending?.resolve(l.slice(6).match(/../g).map(x=>parseInt(x,16)));if(l.startsWith('K3ERR'))pending?.reject(Error('Pico declined request. Release keys and finish pairing.'))}
+ }}catch{}finally{if(!closed){pending?.reject(Error('USB removed'));if(device===conn)drop('USB disconnected.');else conn.close()}}})();
+ return conn;
+}
+async function drop(t){let d=device;device=null;active=null;render();msg(t);try{await limit(Promise.resolve(d?.close()),'Closing port',2000)}catch{}}
+async function operate(mode,automatic=false){
+ if(busy)return;
+ clearTimeout(recoverTimer);
+ if(!automatic)allowRetry=mode!=='usb';
+ let slot=index,a=mode==='save'?map().slice():null;
+ if(mode==='read'&&!confirm('Replace the selected profile with the Pico layout?'))return;
+ if(a&&(!device||!active)){mode=knownK4?.gatt?.connected?'again':'ble';a=null;}
+ if(a&&!valid(a)){msg('The local profile is invalid. Export it for backup and reset or import a valid one.');return}
+ if(a&&!confirm('Release all keys. Save this entire profile, including lighting and key assignments, to the Pico?')){msg('Save cancelled. Your draft is still here.');return}
+ busy=true;render();msg('Waiting for Pico…');
+ try{
+ if(['again','ble','usb'].includes(mode))device=await (mode==='usb'?openUSB():openBLE(mode==='again'));
+ let wire=await device.run(a);if(wire.length!==112)throw Error('Use K4 FX firmware with this dashboard.');hardware=wire.slice(106);let v=wire.slice(0,106);if(device?.type==='Bluetooth'&&device.bleDevice?.gatt?.connected===false)throw Error('Bluetooth disconnected during the settings read.');if(!device||!valid(v))throw Error('The keyboard did not return a valid Chroma layout. No settings were overwritten by the read.');
+ if(device.type==='Bluetooth')remember(device.bleDevice);
+ active=v;
+ if(a&&v.join()!==a.join())throw Error('Read-back differs. Reconnect and load the Pico layout.');
+ if(mode==='read'){profiles[slot]=v.slice();index=slot;$('profile').selectedIndex=slot;edit()}
+ msg(a?'Saved on Pico and verified. Check lighting status after a second.':mode==='refresh'?'Read current Pico status.':mode==='read'?'Loaded the Pico layout.':'Connected. Settings verified. Save to Pico writes your selected profile. Load from Pico replaces the draft.');
+ }catch(e){
+ const reason=e.message||'Connection failed.';
+ if(a&&device&&device.type==='Bluetooth'&&knownK4?.gatt?.connected&&!reason.includes('timed out'))msg('Save unconfirmed. '+reason+' Your draft is kept. Check status before retrying.');
+ else if(device?.type==='USB'||mode==='usb')await drop(reason);
+ else{
+  device=null;active=null;
+  msg(reason+(knownK4?.gatt?.connected?' · Chrome link open. Click Retry settings.':knownK4?' · Click Reconnect K4.':' · Use Find K4 BLE.'));
+  $('linklog').parentElement.open=true;
+ }
+ }finally{busy=false;render()}
+}
+for(let id of ['again','ble','usb','save','read'])$(id).onclick=()=>operate(id);
+$('disconnect').onclick=()=>{clearTimeout(recoverTimer);allowRetry=false;if(!device&&knownK4?.gatt?.connected)knownK4.gatt.disconnect();drop('Disconnected. Your layout stays on the Pico.')};
+function tab(test,light=false){lighting=light;$('light').classList.toggle('on',light);$('lighting').hidden=!light;$('assign').hidden=light;drawLights();$('latency').hidden=!test;$('editor').hidden=test;$('custom').classList.toggle('on',!test&&!light);$('test').classList.toggle('on',test);if(test)$('target').focus()}
+$('light').onclick=()=>tab(false,true);$('custom').onclick=()=>tab(false);$('test').onclick=()=>tab(true);
+const target=$('target');function arm(){target.classList.remove('hit');target.textContent='Press Space'}
+target.onfocus=arm;target.onblur=()=>{arm();target.textContent='Click to arm'};
+target.onkeydown=e=>{if(e.code==='Space'){e.preventDefault();target.classList.add('hit');target.textContent='SPACE'}};
+target.onkeyup=e=>{if(e.code==='Space')arm()};
+let trials=[];
+$('calc').onsubmit=e=>{e.preventDefault();let ms=1000*$('frames').valueAsNumber/$('fps').valueAsNumber;trials.push(ms);let t=trials.slice().sort((x,y)=>x-y),n=t.length;
+$('runs').textContent='Median '+((t[(n-1)>>1]+t[n>>1])/2).toFixed(2)+' ms  ·  '+n+' trials  ·  '+trials.map(v=>v.toFixed(2)).join(', ')+' ms';$('frames').value='';target.focus()};
+$('clear').onclick=()=>{trials=[];$('runs').textContent='';target.focus()};
+render();tab(location.hash==='#latency',location.hash==='#lighting');
+</script></html>

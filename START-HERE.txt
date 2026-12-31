@@ -1,0 +1,58 @@
+BlackWidow K4 Glow • Raspberry Pi Pico 2 W only
+Lighting update with the same K4 Bluetooth identity. Hardware testing is pending.
+Use the K4 dashboard and K4 UF2 together. K3 pages filter by the old name.
+
+1. Export any unsaved profiles in the old dashboard, then close its tabs.
+2. Physically disconnect external 5 V from Pico VBUS, including the battery
+   and boost supply, before plugging in Micro-USB. Keep the existing keyboard
+   data wiring. Hold BOOTSEL while attaching the Pico to the Mac, release,
+   and copy K4-Glow-Pico2W.uf2 onto RP2350. No erase is needed.
+3. For this test use Micro-USB as the sole power source. Leave serial terminals
+   closed. Turn off Bluetooth on the PC and phone. In macOS Bluetooth settings
+   connect BlackWidow K4. Leave the K3 entry alone for rollback. Enter any
+   six-digit prompt using the Razer number row, then Enter. Verify typing.
+4. Open K4-Glow.html in desktop Chrome, click Find K4 BLE, select BlackWidow K4
+   and accept. If missing, open the chooser first, then power-cycle the Pico.
+   The dashboard USB button is a fallback. Selecting Bluetooth tests wireless
+   configuration even while the Micro-USB cable supplies power.
+5. Load from Pico before editing to keep the current Pico layout. Loading
+   replaces the selected local draft. Save to Pico writes the active layout
+   and lighting together. Change a color and click Save, then Check status.
+   Profiles in a different HTML file may require JSON export and import.
+6. If it fails, expand Connection log and share the first error. No key data or
+   PIN is recorded. Do not reconnect a bare unprotected lithium cell for testing.
+7. For rollback, use BOOTSEL with Rollback/K4-FX-Pico2W.uf2 and open
+   Rollback/K4-FX.html. Glow reads the previous K4 FX layout on first boot
+   and stores changes separately. Returning to Glow restores the last Glow save.
+
+Lighting indicators
+Use the Glow firmware with the Glow dashboard. Select Lighting and Save to Pico.
+Keep the base effect enabled and brightness above zero. No new wiring is needed.
+1. Startup defaults to purple breathing for three seconds after USB detection.
+   Select either wave direction, breathing, spectrum or Off. Duration is 1-8 seconds.
+2. Bluetooth shows green for ready or blue for waiting across the keyboard for
+   1.5 seconds after startup and each change. It tracks the encrypted keyboard
+   connection, independently of the browser. Idle sleep suppresses status cues.
+3. Caps Lock follows the host LED report. If the Mac does not send a report,
+   the indicator cannot track it. Default is orange on row 3, column 1.
+   For an adjacent LED, expand Wrong key lighting up? and try column 0 or 2.
+   Use Static for testing. Animated modes temporarily switch to a dim background
+   while Caps Lock is active. The original effect restarts when Caps Lock clears.
+
+Lighting
+Try Aurora with Vertical gradient at 25% brightness. Two-color modes use
+4 bits per channel per color. The six palettes default to dual breathing.
+For reactive effects type after saving. The four settings select hardware
+fade codes. Timing and actual LED positions may differ from the preview.
+The five patterns are static. Custom rows use the Razer 6 x 22 grid, which
+includes unused positions on the tournament model. If the controller rejects
+a pattern, save Static instead. No continuous Bluetooth stream is needed.
+Protocol reference https://github.com/openrazer/openrazer/tree/master/driver
+
+F11/F12 adjust lighting, Right Ctrl restores ordinary F11/F12. Lighting output
+is restricted to USB 1532:0209. F11/F12 changes are temporary. Save persistent
+brightness through the Lighting tab.
+Change into the Source directory first. Build with Pico SDK 2.2.0 and picotool using PICO_SDK_PATH
+cmake -S src -B build -DPICO_BOARD=pico2_w -DPICO_NO_PICOTOOL=1 -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+picotool uf2 convert build/pico_usb_ble_hid_bridge.elf K4-Glow-Pico2W.uf2 --family rp2350-arm-s --abs-block
