@@ -1,5 +1,3 @@
-<img width="4032" height="3024" alt="IMG_0717" src="https://github.com/user-attachments/assets/e948323a-d256-4bfa-8049-6b1d85c2c72e" />
-<img width="4032" height="3024" alt="IMG_0716" src="https://github.com/user-attachments/assets/530efe20-2d0d-4485-8036-bd50b284ee72" />
 
 # Wired to Bluetooth Conversion
 
